@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Tests - AI Prompt Assistant</title>
+    <link rel="icon" href="data:,">
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        #summary { font-size: 22px; font-weight: bold; padding: 12px 16px; border-radius: 8px; }
+        #summary.ok { background: #e8f8e8; color: #1e7e34; }
+        #summary.bad { background: #fdeaea; color: #c0392b; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 6px 10px; border-bottom: 1px solid #eee; font-size: 14px; }
+        li.ok { color: #1e7e34; }
+        li.bad { color: #c0392b; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Unit Tests</h1>
+    <p>Automatic checks for the core classes. Reload this page to run them again.</p>
+    <div id="summary"></div>
+    <ul id="list"></ul>
+
+    <!-- The real project files, loaded exactly like the app loads them -->
+    <script src="../js/modules/templateSelector.js"></script>
+    <script src="../js/modules/promptGenerator.js"></script>
+    <script src="../js/modules/promptEvaluator.js"></script>
+    <script src="../js/modules/historyManager.js"></script>
+    <script src="../js/modules/inputModule.js"></script>
+
+    <script>
+        // ------------------------------------------------------------
+        // A tiny test runner (about 20 lines, no library).
+        // test(name, fn) runs fn; if fn throws, the test fails.
+        // expect(x).toBe(y) throws when x is not y.
+        // ------------------------------------------------------------
+        const testResults = [];
+
+        function test(name, fn) {
+            try {
+                fn();
+                testResults.push({ name: name, pass: true });
+            } catch (error) {
+                testResults.push({ name: name, pass: false, error: error.message });
+            }
+        }
+
+        function expect(actual) {
+            return {
+                toBe: function (expected) {
+                    if (actual !== expected) {
+                        throw new Error("expected " + JSON.stringify(expected) + " but got " + JSON.stringify(actual));
+                    }
+                },
+                toContain: function (part) {
+                    if (!String(actual).includes(part)) {
+                        throw new Error("expected text to contain " + JSON.stringify(part));
+                    }
+                },
+                notToContain: function (part) {
+                    if (String(actual).includes(part)) {
+                        throw new Error("expected text NOT to contain " + JSON.stringify(part));
+                    }
+                },
+                toBeBetween: function (min, max) {
+                    if (actual < min || actual > max) {
+                        throw new Error("expected a number from " + min + " to " + max + " but got " + actual);
+                    }
+                }
+            };
+        }
+
+        // Helpers used by many tests
+        function makeInput(overrides) {
+            return new UserInput(Object.assign({
+                taskDescription: "", outputType: "", toneStyle: "", context: "", audience: ""
+            }, overrides)).sanitizeInput();
+        }
+
+        const sampleInput = {
+            taskDescription: "explain how the immune system works",
+            outputType: "", toneStyle: "", context: "", audience: ""
+        };
+
+        const generator = new PromptGenerator();
+        const evaluator = new PromptEvaluator();
+
+        // ============================================================
+        // UserInput (FR-1)
+        // ============================================================
+        test("UserInput: rejects an empty task", function () {
+            const result = makeInput({ taskDescription: "" }).validateInput();
+            expect(result.valid).toBe(false);
+            expect(result.message).toBe("Task description is required.");
+        });
+
+        test("UserInput: rejects a too-short task", function () {
+            const result = makeInput({ taskDescription: "hi" }).validateInput();
+            expect(result.valid).toBe(false);
+            expect(result.message).toContain("too short");
+        });
+
+        test("UserInput: rejects a task with no letters", function () {
+            const result = makeInput({ taskDescription: "!!!!!!!!!!!!" }).validateInput();
+            expect(result.valid).toBe(false);
+            expect(result.message).toContain("real words");
+        });
+
+        test("UserInput: rejects a task over 500 characters", function () {
+            const result = makeInput({ taskDescription: "a".repeat(501) }).validateInput();
+            expect(result.valid).toBe(false);
+            expect(result.message).toContain("too long");
+        });
+
+        test("UserInput: accepts a valid task", function () {
+            const result = makeInput({ taskDescription: "explain how the immune system works" }).validateInput();
+            expect(result.valid).toBe(true);
+        });
+
+        test("UserInput: keeps < and > exactly as typed", function () {
+            const clean = makeInput({ taskDescription: "explain why a < b and b > c" });
+            expect(clean.taskDescription).toBe("explain why a < b and b > c");
+        });
+
+        test("UserInput: collapses repeated spaces", function () {
+            const clean = makeInput({ taskDescription: "explain   how   it works" });
+            expect(clean.taskDescription).toBe("explain how it works");
+        });
+
+        test("UserInput: removes hidden control characters", function () {
+            const clean = makeInput({ taskDescription: "hello\u0007 world test" });
+            expect(clean.taskDescription).toBe("hello world test");
+        });
+
+        // ============================================================
+        // escapeHTML (security, SRS 3.5.4)
+        // ============================================================
+        test("escapeHTML: escapes < and >", function () {
+            expect(escapeHTML("<b>")).toBe("&lt;b&gt;");
+        });
+
+        test("escapeHTML: escapes & and quotes", function () {
+            expect(escapeHTML('a & "b"')).toBe("a &amp; &quot;b&quot;");
+        });
+
+        test("escapeHTML: turns numbers into text", function () {
+            expect(escapeHTML(5)).toBe("5");
+        });
+
+        // ============================================================
+        // TemplateSelector (FR-2)
+        // ============================================================
+        test("TemplateSelector: loads a known template", function () {
+            expect(new TemplateSelector("Few-Shot").loadTemplate().templateType).toBe("Few-Shot");
+        });
+
+        test("TemplateSelector: returns null for an unknown technique", function () {
+            expect(new TemplateSelector("Nonsense").loadTemplate()).toBe(null);
+        });
+
+        // ============================================================
+        // PromptGenerator: category detection (FR-3)
+        // ============================================================
+        test("Category: email task", function () {
+            expect(generator.detectCategory("write an email to my professor asking for an extension")).toBe("email");
+        });
+
+        test("Category: coding task", function () {
+            expect(generator.detectCategory("write a python function to reverse a string")).toBe("coding");
+        });
+
+        test("Category: research task", function () {
+            expect(generator.detectCategory("explain how the immune system works")).toBe("research");
+        });
+
+        test("Category: business task", function () {
+            expect(generator.detectCategory("best idea for a student to start a small business")).toBe("business");
+        });
+
+        test("Category: falls back to general", function () {
+            expect(generator.detectCategory("tips to stay happy")).toBe("general");
+        });
+
+        test("Category: 'gmail' is not treated as 'email'", function () {
+            expect(generator.detectCategory("check my gmail account")).toBe("general");
+        });
+
+        // ============================================================
+        // PromptGenerator: output (FR-3)
+        // ============================================================
+        test("Generator: Zero-Shot gives 2 variations", function () {
+            expect(generator.generatePrompt(sampleInput, "Zero-Shot").length).toBe(2);
+        });
+
+        test("Generator: every Few-Shot variation has two real examples", function () {
+            generator.generatePrompt(sampleInput, "Few-Shot").forEach(function (v) {
+                expect(v).toContain("Example 1");
+                expect(v).toContain("Example 2");
+            });
+        });
+
+        test("Generator: Zero-Shot contains no examples", function () {
+            generator.generatePrompt(sampleInput, "Zero-Shot").forEach(function (v) {
+                expect(v).notToContain("Example 1");
+            });
+        });
+
+        test("Generator: Structured has labelled sections", function () {
+            const v = generator.generatePrompt(sampleInput, "Structured");
+            expect(v[0]).toContain("### Role");
+            expect(v[1]).toContain("ROLE:");
+        });
+
+        test("Generator: unknown technique returns an empty list", function () {
+            expect(generator.generatePrompt(sampleInput, "Nonsense").length).toBe(0);
+        });
+
+        test("Generator: never prints 'undefined' when optional fields are empty", function () {
+            ["Zero-Shot", "Few-Shot", "Structured"].forEach(function (tech) {
+                generator.generatePrompt(sampleInput, tech).forEach(function (v) {
+                    expect(v).notToContain("undefined");
+                });
+            });
+        });
+
+        test("Generator: includes the optional fields the user filled in", function () {
+            const input = Object.assign({}, sampleInput, { outputType: "Email", toneStyle: "Friendly" });
+            generator.generatePrompt(input, "Zero-Shot").forEach(function (v) {
+                expect(v).toContain("Email");
+                expect(v).toContain("Friendly");
+            });
+        });
+
+        test("Generator: Zero-Shot variation 2 uses the fixed wording (grammar regression)", function () {
+            const v = generator.generatePrompt(sampleInput, "Zero-Shot");
+            expect(v[1].startsWith("I need help with the following:")).toBe(true);
+        });
+
+        // ============================================================
+        // PromptEvaluator (FR-4)
+        // ============================================================
+        test("Evaluator: Zero-Shot relevance is 0 with examples, 20 without", function () {
+            expect(evaluator.scoreRelevance("Example 1\nfoo", "Zero-Shot")).toBe(0);
+            expect(evaluator.scoreRelevance("Task: foo", "Zero-Shot")).toBe(20);
+        });
+
+        test("Evaluator: Few-Shot relevance is 10 per example, up to 20", function () {
+            expect(evaluator.scoreRelevance("Example 1\na", "Few-Shot")).toBe(10);
+            expect(evaluator.scoreRelevance("Example 1\na\n\nExample 2\nb", "Few-Shot")).toBe(20);
+        });
+
+        test("Evaluator: Structured relevance counts labelled sections", function () {
+            const text = "### Role\nx\n\n### Task\ny\n\n### Output format\nz\n\n### Constraints\nw";
+            expect(evaluator.scoreRelevance(text, "Structured")).toBe(20);
+        });
+
+        test("Evaluator: every generated prompt scores full relevance for its own technique", function () {
+            ["Zero-Shot", "Few-Shot", "Structured"].forEach(function (tech) {
+                generator.generatePrompt(sampleInput, tech).forEach(function (v) {
+                    expect(evaluator.evaluatePrompt(v, sampleInput, tech).breakdown.relevance).toBe(20);
+                });
+            });
+        });
+
+        test("Evaluator: completeness drops when a filled field is missing", function () {
+            const input = { taskDescription: "explain it", outputType: "Email", toneStyle: "", context: "", audience: "" };
+            expect(evaluator.scoreCompleteness("Task: explain it\nOutput type: Email", input)).toBe(20);
+            expect(evaluator.scoreCompleteness("Task: explain it", input)).toBe(10);
+        });
+
+        test("Evaluator: wording penalises double spaces", function () {
+            expect(evaluator.scoreWording("Hello world there")).toBe(20);
+            expect(evaluator.scoreWording("Hello  world there")).toBe(15);
+        });
+
+        test("Evaluator: wording penalises repeated words", function () {
+            expect(evaluator.scoreWording("Hello the the world")).toBe(15);
+        });
+
+        test("Evaluator: total is 0-100 and equals the sum of the five criteria", function () {
+            const text = generator.generatePrompt(sampleInput, "Few-Shot")[0];
+            const r = evaluator.evaluatePrompt(text, sampleInput, "Few-Shot");
+            const b = r.breakdown;
+            expect(r.total).toBeBetween(0, 100);
+            expect(b.clarity + b.completeness + b.specificity + b.relevance + b.wording).toBe(r.total);
+        });
+
+        test("Evaluator: the best prompt scores at least as high as every other", function () {
+            const variations = generator.generatePrompt(sampleInput, "Few-Shot");
+            const comparison = evaluator.comparePrompts(variations, sampleInput, "Few-Shot");
+            expect(comparison.allScored.length).toBe(2);
+            expect(comparison.allScored.every(function (item) {
+                return item.score <= comparison.bestPrompt.score;
+            })).toBe(true);
+        });
+
+        test("Evaluator: returns null when there is nothing to evaluate", function () {
+            expect(evaluator.comparePrompts([], sampleInput, "Zero-Shot")).toBe(null);
+            expect(evaluator.comparePrompts(["", "   "], sampleInput, "Zero-Shot")).toBe(null);
+        });
+
+        test("Evaluator: tie-break rules (score, then specificity, then shorter)", function () {
+            const a = { score: 80, breakdown: { specificity: 10 }, text: "aaa" };
+            const b = { score: 80, breakdown: { specificity: 15 }, text: "b" };
+            const c = { score: 90, breakdown: { specificity: 5 }, text: "ccc" };
+            const d = { score: 80, breakdown: { specificity: 10 }, text: "aa" };
+            expect(evaluator.isBetter(c, a)).toBe(true);    // higher total wins
+            expect(evaluator.isBetter(b, a)).toBe(true);    // same total: higher specificity wins
+            expect(evaluator.isBetter(a, b)).toBe(false);
+            expect(evaluator.isBetter(d, a)).toBe(true);    // all equal: shorter wins
+        });
+
+        // ------------------------------------------------------------
+        // Show the results on the page
+        // ------------------------------------------------------------
+        const passed = testResults.filter(function (r) { return r.pass; }).length;
+        const summary = document.getElementById("summary");
+        summary.textContent = passed + " of " + testResults.length + " tests passed";
+        summary.className = (passed === testResults.length) ? "ok" : "bad";
+
+        const list = document.getElementById("list");
+        testResults.forEach(function (r) {
+            const li = document.createElement("li");
+            li.className = r.pass ? "ok" : "bad";
+            li.textContent = (r.pass ? "✓ " : "✗ ") + r.name + (r.pass ? "" : " — " + r.error);
+            list.appendChild(li);
+        });
+    </script>
+</body>
+</html>
