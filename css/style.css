@@ -1,0 +1,610 @@
+/* 
+   Global Styles - AI Prompt Engineering Assistant
+   These rules apply across all pages (Home, Generate, History, Export)
+ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; /* makes width/padding math predictable */
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f6fa;
+    color: #2f3640;
+}
+/* ==========================================================
+   Navigation Bar
+   ========================================================== */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #273c75;
+    padding: 15px 40px;
+}
+
+.navbar .logo {
+    color: white;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 25px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.nav-links a:hover {
+    color: #dcdde1;
+}
+
+/* ==========================================================
+   Hero Section
+   ========================================================== */
+.hero {
+    text-align: center;
+    padding: 60px 20px;
+    background-color: #487eb0;
+    color: white;
+}
+
+.hero p {
+    max-width: 600px;
+    margin: 15px auto 25px auto;
+}
+
+.start-btn {
+    display: inline-block;
+    background-color: #f9ca24;
+    color: #2f3640;
+    padding: 12px 28px;
+    border-radius: 6px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.start-btn:hover {
+    background-color: #f6b93b;
+}
+
+/* ==========================================================
+   Feature Cards
+   ========================================================== */
+.features {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    padding: 40px 20px;
+}
+
+.feature-card {
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    width: 220px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.feature-card h3 {
+    margin-bottom: 10px;
+    color: #273c75;
+}
+/* ==========================================================
+   Prompt Generation Form
+   ========================================================== */
+.form-section {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.prompt-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background-color: white;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.prompt-form label {
+    font-weight: bold;
+    margin-top: 10px;
+    color: #273c75;
+}
+
+.prompt-form input,
+.prompt-form textarea {
+    padding: 10px;
+    border: 1px solid #dcdde1;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.prompt-form textarea {
+    min-height: 70px;
+    resize: vertical;
+}
+
+.error-text {
+    color: #e84118;
+    font-weight: bold;
+    min-height: 20px; /* reserves space so layout doesn't jump when error appears */
+}
+/* ==========================================================
+   Technique Selection (Radio Buttons)
+   ========================================================== */
+.technique-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.radio-option {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #dcdde1;
+    border-radius: 6px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-weight: normal;
+}
+
+.radio-option:hover {
+    border-color: #487eb0;
+    background-color: #f5f6fa;
+}
+
+.radio-option input {
+    margin-right: 8px;
+}
+
+.radio-option .hint {
+    font-size: 12px;
+    color: #718093;
+    margin-left: 24px; /* lines up under the option text, not the radio dot */
+}
+/* ==========================================================
+   Prompt Results / Comparison Section
+   ========================================================== */
+.results-section {
+    max-width: 700px;
+    margin: 20px auto 50px auto;
+    padding: 0 20px;
+}
+
+.prompt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.prompt-card {
+    background-color: white;
+    border: 1px solid #dcdde1;
+    border-radius: 8px;
+    padding: 15px;
+    white-space: pre-wrap;   /* preserves \n line breaks from our template literals */
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.prompt-card h4 {
+    margin-bottom: 8px;
+    color: #273c75;
+    font-family: Arial, sans-serif;
+}
+/* Highlight the winning prompt card */
+.prompt-card.best-prompt {
+    border: 2px solid #f9ca24;
+    background-color: #fffbea;
+}
+
+.badge {
+    background-color: #f9ca24;
+    color: #2f3640;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-family: Arial, sans-serif;
+}
+.save-text {
+    color: #44bd32;
+    font-weight: bold;
+    margin-top: 10px;
+    min-height: 20px;
+}
+/* ==========================================================
+   Prompt History Page
+   ========================================================== */
+.history-section {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.clear-btn {
+    background-color: #e84118;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.clear-btn:hover {
+    background-color: #c23616;
+}
+
+.empty-text {
+    color: #718093;
+    text-align: center;
+    padding: 30px;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.history-card {
+    background-color: white;
+    border: 1px solid #dcdde1;
+    border-radius: 8px;
+    padding: 15px 20px;
+}
+
+.history-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.history-card-top .technique-tag {
+    background-color: #487eb0;
+    color: white;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 10px;
+}
+
+.history-card .task-title {
+    font-weight: bold;
+    color: #273c75;
+    margin-bottom: 5px;
+}
+
+.history-card .prompt-preview {
+    white-space: pre-wrap;
+    font-family: monospace;
+    font-size: 13px;
+    background-color: #f5f6fa;
+    padding: 10px;
+    border-radius: 5px;
+    margin: 8px 0;
+}
+
+.history-card .meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #718093;
+}
+
+.delete-btn {
+    background-color: transparent;
+    border: 1px solid #e84118;
+    color: #e84118;
+    padding: 4px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.delete-btn:hover {
+    background-color: #e84118;
+    color: white;
+}/* ==========================================================
+   Export Page
+   ========================================================== */
+.export-section {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.export-select {
+    width: 100%;
+    padding: 10px;
+    margin: 15px 0;
+    border: 1px solid #dcdde1;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.export-section .prompt-preview {
+    white-space: pre-wrap;
+    font-family: monospace;
+    font-size: 13px;
+    background-color: white;
+    border: 1px solid #dcdde1;
+    border-radius: 8px;
+    padding: 15px;
+    min-height: 100px;
+    margin-bottom: 15px;
+}
+
+.export-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.export-buttons .start-btn {
+    background-color: #487eb0;
+}
+
+.export-buttons .start-btn:hover {
+    background-color: #40739e;
+}
+.page-subtitle {
+    color: #718093;
+    margin-bottom: 20px;
+}
+/* ==========================================================
+   Prompt card: separate prompt text from the score breakdown.
+   These rules come LATER in the file than .prompt-card, so they
+   override its monospace/pre-wrap setting for the card as a whole
+   (the CSS "cascade": same specificity, last rule wins).
+   ========================================================== */
+.prompt-card {
+    white-space: normal;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+.prompt-text {
+    white-space: pre-wrap;      /* keep the line breaks from our templates */
+    font-family: monospace;
+    font-size: 13px;
+    margin: 8px 0 12px 0;
+}
+
+.breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid #dcdde1;
+    padding-top: 10px;
+}
+
+.breakdown span {
+    background-color: #f5f6fa;
+    border-radius: 10px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: #2f3640;
+}
+/* Card header: title on the left, Copy button on the right */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.copy-card-btn {
+    background-color: #487eb0;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    flex-shrink: 0;   /* the button never gets squashed by a long title */
+}
+
+.copy-card-btn:hover {
+    background-color: #40739e;
+}
+/* ==========================================================
+   Robustness: long text without spaces (e.g. a pasted URL) would
+   otherwise push the card wider than the screen. "anywhere" lets
+   the browser break such a word at any point.
+   ========================================================== */
+.prompt-text,
+.prompt-preview,
+.task-title {
+    overflow-wrap: anywhere;
+}
+
+/* Navbar: highlight the page you are currently on */
+.nav-links a.active {
+    color: #f9ca24;
+    border-bottom: 2px solid #f9ca24;
+    padding-bottom: 3px;
+}
+
+/* ==========================================================
+   Responsive layout: these rules apply ONLY when the screen is
+   700px wide or narrower (phones, small tablets). On bigger screens
+   they are ignored, so the desktop design stays unchanged.
+   ========================================================== */
+@media (max-width: 700px) {
+    .navbar {
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px 20px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .hero {
+        padding: 40px 15px;
+    }
+
+    .hero h1 {
+        font-size: 24px;
+    }
+
+    .feature-card {
+        width: 100%;
+        max-width: 360px;
+    }
+
+    .history-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .history-card-top,
+    .history-card .meta-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .form-section,
+    .history-section,
+    .export-section {
+        margin-top: 25px;
+    }
+}
+/* ==========================================================
+   Accessibility
+   ========================================================== */
+
+/* Keyboard users (Tab key): show a clear outline on whatever has focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.radio-option:focus-within {
+    outline: 3px solid #0097e6;
+    outline-offset: 2px;
+}
+
+/* Export buttons had dark text on a mid-blue background, which is
+   hard to read. White text fixes it. */
+.export-buttons .start-btn {
+    color: white;
+}
+
+/* Small gray text was too faint. A darker gray is easier to read. */
+.radio-option .hint,
+.page-subtitle,
+.empty-text {
+    color: #57606f;
+}
+
+/* Copy button: a slightly darker blue so its small white text is clearer */
+.copy-card-btn {
+    background-color: #40739e;
+}
+
+.copy-card-btn:hover {
+    background-color: #273c75;
+} 
+/* ==========================================================
+   Home page: "How it works" section
+   ========================================================== */
+.how-it-works {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px 20px 50px 20px;
+    text-align: center;
+}
+
+.how-it-works h2 {
+    color: #273c75;
+    margin-bottom: 25px;
+}
+
+.steps {
+    list-style: none;          /* we draw our own numbers */
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.step {
+    width: 220px;
+}
+
+.step-number {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    line-height: 40px;         /* centres the number vertically */
+    border-radius: 50%;
+    background-color: #273c75;
+    color: white;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.step h3 {
+    color: #273c75;
+    margin-bottom: 6px;
+}
+
+.step p {
+    color: #57606f;
+    font-size: 14px;
+}
+
+/* ==========================================================
+   Footer
+   ========================================================== */
+.site-footer {
+    background-color: #273c75;
+    color: white;
+    text-align: center;
+    padding: 25px 20px;
+    font-size: 14px;
+}
+
+.site-footer p {
+    margin: 4px 0;
+}
+
+.site-footer .footer-note {
+    color: #dcdde1;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .step {
+        width: 100%;
+        max-width: 320px;
+    }
+}
