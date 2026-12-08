@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Generate Prompt - AI Prompt Assistant</title>
+    <!-- Note the "../" — this file lives inside /pages/, so we go UP
+         one folder first to reach css/style.css at the project root -->
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <nav class="navbar">
+      <h2 class="logo">AI Prompt Assistant</h2>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="generate.html">Generate</a></li>
+        <li><a href="history.html">History</a></li>
+        <li><a href="export.html">Export</a></li>
+      </ul>
+    </nav>
+
+    <section class="form-section">
+      <h1>Generate Your Prompt</h1>
+      <p>Fill in the details below — SRS FR-1 (User Input Module)</p>
+
+      <!-- We don't use a real <form action="..."> submit, because there's
+           no backend to submit TO. We just read these values with JS. -->
+      <div class="prompt-form">
+        <label for="taskDescription">Task Description *</label>
+        <textarea
+          id="taskDescription"
+          placeholder="e.g. Write a product description for wireless earbuds"
+        ></textarea>
+
+        <label for="outputType">Output Type</label>
+        <input type="text" id="outputType" list="outputTypeOptions" placeholder="e.g. Blog post, Email, List" />
+        <datalist id="outputTypeOptions">
+          <option value="Email"></option>
+          <option value="Blog post"></option>
+          <option value="Essay"></option>
+          <option value="Report"></option>
+          <option value="Bulleted list"></option>
+          <option value="Step-by-step guide"></option>
+          <option value="Table"></option>
+          <option value="Code snippet"></option>
+          <option value="Summary"></option>
+          <option value="Social media post"></option>
+        </datalist>
+
+        <label for="toneStyle">Tone / Style</label>
+        <input type="text" id="toneStyle" list="toneOptions" placeholder="e.g. Friendly, Formal, Persuasive" />
+        <datalist id="toneOptions">
+          <option value="Formal"></option>
+          <option value="Friendly"></option>
+          <option value="Professional"></option>
+          <option value="Persuasive"></option>
+          <option value="Casual"></option>
+          <option value="Academic"></option>
+          <option value="Humorous"></option>
+          <option value="Simple and clear"></option>
+        </datalist>
+
+        <label for="context">Context</label>
+        <textarea
+          id="context"
+          placeholder="Any extra background information"
+        ></textarea>
+
+        <label for="audience">Target Audience</label>
+        <input
+          type="text"
+          id="audience"
+          placeholder="e.g. College students, Small business owners"
+        />
+
+        <!-- ===================== Technique Selection ===================== -->
+        <!-- SRS FR-2 / SDD TemplateSelector class -->
+        <label>Prompt Engineering Technique(s) * (select one or more)*</label>
+        <div class="technique-options" role="group" aria-label="Prompt engineering technique">
+          <label class="radio-option">
+            <input type="checkbox"" name="technique" value="Zero-Shot" />
+            Zero-Shot Prompting
+            <span class="hint">No examples — direct instruction only</span>
+          </label>
+
+          <label class="radio-option">
+            <input type="checkbox" name="technique" value="Few-Shot" />
+            Few-Shot Prompting
+            <span class="hint">Includes example(s) to guide the AI</span>
+          </label>
+
+          <label class="radio-option">
+            <input type="checkbox" name="technique" value="Structured" />
+            Structured Template
+            <span class="hint">Organized sections: role, task, format, constraints</span>
+          </label>
+        </div>
+
+        <!-- Where validation error messages will be shown by JS -->
+        <p id="errorMessage" class="error-text" role="alert"></p>
+
+        <button id="nextBtn" class="start-btn">Validate &amp; Continue</button>
+      </div>
+    </section>
+
+    <!-- ===================== Results Section ===================== -->
+    <!-- SDD: "Prompt Comparison Section" — hidden until prompts exist -->
+    <section class="results-section" id="resultsSection" style="display: none">
+      <h2>Generated Prompt Variations</h2>
+      <p>Selected technique: <span id="techniqueLabel"></span></p>
+      <div id="promptList" class="prompt-list"></div>
+
+      <!-- SDD 4.2.2: "Save Prompt History" -->
+      <button id="saveHistoryBtn" class="start-btn">
+        Save Best Prompt to History
+      </button>
+      <p id="saveMessage" class="save-text" aria-live="polite"></p>
+    </section>
+
+    <!-- Scripts: order matters. Each file needs the ones above it. -->
+    <script src="../js/modules/templateSelector.js"></script>
+    <script src="../js/modules/promptGenerator.js"></script>
+    <script src="../js/modules/promptEvaluator.js"></script>
+    <script src="../js/modules/historyManager.js"></script>
+    <script src="../js/modules/inputModule.js"></script>
+    <script src="../js/pages/generatePage.js"></script>
+    <script src="../js/main.js"></script>
+  </body>
+</html>

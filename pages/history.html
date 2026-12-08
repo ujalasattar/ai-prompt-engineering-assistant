@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt History - AI Prompt Assistant</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="icon" href="data:,">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2 class="logo">AI Prompt Assistant</h2>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="generate.html">Generate</a></li>
+            <li><a href="history.html">History</a></li>
+            <li><a href="export.html">Export</a></li>
+        </ul>
+    </nav>
+
+    <section class="history-section">
+        <div class="history-header">
+            <h1>Prompt History</h1>
+            <!-- SDD 4.2.3 Methods: "Clear History" -->
+            <button id="clearHistoryBtn" class="clear-btn">Clear All History</button>
+        </div>
+<p class="page-subtitle">All prompts you've saved, stored locally in your browser — SRS FR-5</p>
+        <!-- Shown only when there are zero saved records -->
+        <p id="emptyMessage" class="empty-text" style="display: none;">
+            No saved prompts yet. Generate one on the Generate page first.
+        </p>
+
+        <!-- Records get inserted here by JavaScript -->
+        <div id="historyList" class="history-list"></div>
+    </section>
+
+       <script src="../js/modules/historyManager.js"></script>
+    <script src="../js/pages/historyPage.js"></script>
+    <script src="../js/main.js"></script>
+</body>
+</html>
